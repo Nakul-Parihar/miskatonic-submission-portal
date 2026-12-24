@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miskatonic Portal v0.0.6 // Assignment Dropoff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=10" />
+</head>
+<body data-phase="0" data-instability="unhinged" data-status="active">
+  <!-- Background pixel corruption canvas (tearing, drips, bugs, static) -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div class="crt-vignette" aria-hidden="true"></div>
+  <div class="tear-band" id="tear-band" aria-hidden="true"></div>
+
+  <!-- Sticky top dock: IT bar + constant Radiwala Notes Bidding stock ticker -->
+  <div class="top-dock">
+    <div class="sys-bar" role="region" aria-label="Simulation controls">
+      <div class="sys-bar-left">
+        <span class="sys-dot" aria-hidden="true"></span>
+        <span class="sys-label">LMS_NODE: <b id="node-name">CRYPT-04</b></span>
+        <span class="sys-sep">|</span>
+        <span class="sys-label">SYNC: <b id="sync-status">DRIFTING</b></span>
+      </div>
+      <div class="sys-bar-controls">
+        <div class="control-group" role="group" aria-label="Instability level">
+          <span class="ctrl-tag">DECAY:</span>
+          <button type="button" class="mini-btn" data-set-instability="mild">MILD</button>
+          <button type="button" class="mini-btn" data-set-instability="cursed">CURSED</button>
+          <button type="button" class="mini-btn active" data-set-instability="unhinged">UNHINGED</button>
+        </div>
+        <button type="button" class="mini-btn" id="btn-sfx" aria-pressed="false">SFX: OFF</button>
+        <button type="button" class="mini-btn warn-btn" id="btn-warp" title="Jump countdown forward 30 seconds">-30s</button>
+        <button type="button" class="mini-btn" id="btn-reset">RESET</button>
+      </div>
+    </div>
+
+    <!-- Constant horizontal narrow stock market window -->
+    <div class="radiwala-bar" role="region" aria-label="Radiwala Notes Bidding live market">
+      <div class="radiwala-brand">
+        <span class="live-mkt-dot" aria-hidden="true"></span>
+        <span class="radiwala-title">RADIWALA NOTES BIDDING</span>
+      </div>
+      <div class="radiwala-quote">
+        <span class="quote-label">LIVE BID:</span>
+        <strong class="quote-val" id="radiwala-bid">+22s</strong>
+        <span class="quote-delta up" id="radiwala-delta">&#9650; +4s</span>
+        <button type="button" class="mini-btn sell-now-btn" id="btn-radiwala-sell" title="Sell notes now for extra seconds">SELL</button>
+      </div>
+      <div class="radiwala-tape" aria-hidden="true">
+        <div class="radiwala-tape-track">
+          <span>THESIS_SCRAP <b class="up">+28s &#9650;</b></span>
+          <span>3AM_NOTES <b class="down">+11s &#9660;</b></span>
+          <span>LAB_DOODLES <b class="up">+34s &#9650;</b></span>
+          <span>TEAR_PAPER <b class="up">+21s &#9650;</b></span>
+          <span>COPYPASTE_PDF <b class="down">+8s &#9660;</b></span>
+          <span>THESIS_SCRAP <b class="up">+28s &#9650;</b></span>
+          <span>3AM_NOTES <b class="down">+11s &#9660;</b></span>
+          <span>LAB_DOODLES <b class="up">+34s &#9650;</b></span>
+          <span>TEAR_PAPER <b class="up">+21s &#9650;</b></span>
+          <span>COPYPASTE_PDF <b class="down">+8s &#9660;</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kg-banner" role="note">ASSIGNMENT MUST BE OF 6 KG</div>
+  </div>
+
+  <!-- Main cursed browser/portal frame -->
+  <main class="viewport-shell" id="viewport-shell">
+    <div class="portal-window" id="portal-window">
+      <!-- Fake retro title bar -->
+      <header class="win-titlebar" id="win-titlebar">
+        <div class="titlebar-left">
+          <canvas id="seal-mini" width="16" height="16" class="pixel-canvas mini-seal" aria-hidden="true"></canvas>
+          <span class="titlebar-text" id="titlebar-text">
+            MISKATONIC://dropoff/CS-404/final_submission.exe [NOT RESPONDING]
+          </span>
+        </div>
+        <div class="titlebar-btns" aria-hidden="true">
+          <span class="tbtn">_</span>
+          <span class="tbtn">[]</span>
+          <span class="tbtn close-tbtn" id="fake-close" title="You cannot leave.">X</span>
+        </div>
+      </header>
+
+      <!-- Scrolling cursed marquee -->
+      <div class="marquee-strip" aria-live="off">
+        <div class="marquee-track" id="marquee-track">
+          <span>*** NOTICE: SERVER CLOCK IS RUN ON A HAUNTED SUNDIAL ***</span>
+          <span>DO NOT REFRESH DURING SOUL HANDSHAKE</span>
+          <span>ACCEPTED FORMATS: .PDF .ZIP .PNG .DOCX .TXT .HEX .CURSED</span>
+          <span>LATE SUBMISSIONS WILL BE FED TO THE COMPILER</span>
+          <span>*** NOTICE: SERVER CLOCK IS RUN ON A HAUNTED SUNDIAL ***</span>
+          <span>DO NOT REFRESH DURING SOUL HANDSHAKE</span>
+          <span>ACCEPTED FORMATS: .PDF .ZIP .PNG .DOCX .TXT .HEX .CURSED</span>
+          <span>LATE SUBMISSIONS WILL BE FED TO THE COMPILER</span>
+        </div>
+      </div>
+
+      <!-- University header + Eye Mascot + Countdown -->
+      <section class="portal-header">
+        <div class="brand-block">
+          <div class="crest-wrap">
+            <canvas id="crest-canvas" width="48" height="48" class="pixel-canvas crest-canvas" aria-label="Miskatonic University Seal"></canvas>
+            <div class="crest-glitch-tag" id="crest-tag">EST. 1692?</div>
+          </div>
+          <div class="brand-copy">
+            <p class="course-code">CS-404 // FORBIDDEN COMPILERS</p>
+            <h1 class="glitch-title" id="main-title" data-text="ASSIGNMENT PORTAL">ASSIGNMENT PORTAL</h1>
+            <p class="assignment-meta">
+              TASK: <span class="file-hl">FINAL_REAL_v3_ACTUALLY_FINAL.zip</span><br />
+              GRADER: <span id="grader-name">Prof. E. Redacted</span> &bull; WEIGHT: <strong>40% OF SOUL</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Countdown module -->
+        <aside class="countdown-box" id="countdown-box" aria-live="polite">
+          <div class="countdown-top">
+            <canvas id="hourglass-canvas" width="24" height="32" class="pixel-canvas hourglass-canvas" aria-hidden="true"></canvas>
+            <div class="countdown-label-wrap">
+              <span class="countdown-kicker" id="countdown-kicker">DEADLINE IN</span>
+              <span class="phase-badge" id="phase-badge">NOMINAL?</span>
+            </div>
+          </div>
+          <div class="countdown-display" id="countdown-display" data-text="02:00.00">
+            02:00.00
+          </div>
+          <div class="timer-bar-shell" aria-hidden="true">
+            <div class="timer-bar-fill" id="timer-bar-fill"></div>
+          </div>
+          <p class="countdown-whisper" id="countdown-whisper">clock synced to basement quartz crystal</p>
+        </aside>
+      </section>
+
+      <!-- Active Form View -->
+      <div class="portal-body" id="portal-body">
+        <div class="main-col">
+          <form id="submission-form" novalidate>
+            <!-- Student Identity -->
+            <fieldset class="pixel-panel wobble-item" data-wobble="1">
+              <legend class="panel-legend">01 // STUDENT CREDENTIALS</legend>
+              <div class="form-grid">
+                <label class="field-group">
+                  <span class="field-label" data-orig="STUDENT NAME">STUDENT NAME <em class="req">*</em></span>
+                  <input
+                    type="text"
+                    id="student-name"
+                    class="pixel-input"
+                    value="N. Ward"
+                    placeholder="Enter legal name..."
+                    autocomplete="off"
+                    required
+                  />
+                </label>
+                <label class="field-group">
+                  <span class="field-label" data-orig="STUDENT ID">STUDENT ID <em class="req">*</em></span>
+                  <input
+                    type="text"
+                    id="student-id"
+                    class="pixel-input mono-upper"
+                    value="M-00404-X"
+                    placeholder="M-00000-?"
+                    autocomplete="off"
+                    required
+                  />
+                </label>
+              </div>
+              <label class="field-group full-row">
+                <span class="field-label" data-orig="SUBMISSION NOTES / EXCUSES">SUBMISSION NOTES / EXCUSES</span>
+                <textarea
+                  id="submission-notes"
+                  class="pixel-input pixel-textarea"
+                  rows="2"
+                  placeholder="Optional plea to the grading daemon..."
+                ></textarea>
+              </label>
+            </fieldset>
+
+            <!-- Upload Dropzone -->
+            <fieldset class="pixel-panel wobble-item" data-wobble="2">
+              <legend class="panel-legend">02 // ATTACH WORK <span class="legend-sub">(MUST BE &ge; 6.0 KG)</span></legend>
+
+              <div
+                class="dropzone"
+                id="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Upload assignment files by clicking or dragging and dropping"
+              >
+                <canvas id="drop-icon-canvas" width="32" height="32" class="pixel-canvas drop-icon" aria-hidden="true"></canvas>
+                <div class="dropzone-copy">
+                  <strong id="dropzone-title">DRAG FILES INTO THE VOID</strong>
+                  <span id="dropzone-sub">or click here to browse your haunted hard drive</span>
+                </div>
+                <input type="file" id="file-input" multiple class="sr-only" />
+              </div>
+
+              <!-- Quick mock file buttons -->
+              <div class="mock-attach-bar">
+                <span class="mock-label">QUICK-CONJURE:</span>
+                <button type="button" class="chip-btn" data-mock="thesis">+ thesis_FINAL_v9.pdf</button>
+                <button type="button" class="chip-btn" data-mock="archive">+ definitely_works.zip</button>
+                <button type="button" class="chip-btn" data-mock="diagram">+ proof_of_effort.png</button>
+                <button type="button" class="chip-btn" data-mock="notes">+ apology_letter.txt</button>
+              </div>
+
+              <!-- Attached file list -->
+              <div class="file-list-header">
+                <span>MANIFEST (<span id="file-count">0</span> ATTACHED)</span>
+                <span class="weight-readout" id="total-weight">0.0 / 6.0 KG</span>
+                <span id="total-size">0.00 KB</span>
+              </div>
+              <ul class="file-list" id="file-list" aria-live="polite">
+                <li class="empty-slot" id="empty-slot">
+                  [ NO ARTIFACTS DETECTED. THE GRADER HUNGERS. ]
+                </li>
+              </ul>
+            </fieldset>
+
+            <!-- Integrity Pledge & Submit -->
+            <fieldset class="pixel-panel pledge-panel wobble-item" data-wobble="3">
+              <legend class="panel-legend">03 // BLOOD OATH &amp; DISPATCH</legend>
+              <label class="pledge-row">
+                <input type="checkbox" id="pledge-check" class="pixel-checkbox" />
+                <span class="pledge-box" aria-hidden="true"></span>
+                <span class="pledge-text" id="pledge-text">
+                  I solemnly swear this work is my own and was not copied from an ancient tome, cursed forum, or parallel timeline.
+                </span>
+              </label>
+
+              <div class="validation-msg" id="validation-msg" role="alert" aria-live="assertive"></div>
+
+              <div class="submit-arena" id="submit-arena">
+                <button type="submit" class="submit-btn" id="submit-btn">
+                  <span class="submit-btn-inner" id="submit-btn-text">SUBMIT ASSIGNMENT</span>
+                </button>
+                <span class="submit-hint" id="submit-hint">status: awaiting offering</span>
+              </div>
+            </fieldset>
+          </form>
+
+          <!-- Submitting Overlay Panel -->
+          <section class="pixel-panel transmitting-panel hidden" id="transmitting-panel" aria-live="assertive">
+            <h2 class="tx-heading" id="tx-heading">TRANSMITTING TO ARCHIVE...</h2>
+            <canvas id="tx-canvas" width="64" height="24" class="pixel-canvas tx-canvas" aria-hidden="true"></canvas>
+            <div class="tx-bar-shell">
+              <div class="tx-bar-fill" id="tx-bar-fill"></div>
+            </div>
+            <div class="tx-log" id="tx-log"></div>
+          </section>
+
+          <!-- Receipt View -->
+          <section class="pixel-panel receipt-panel hidden" id="receipt-panel" aria-live="polite">
+            <div class="receipt-head">
+              <div>
+                <p class="receipt-kicker">MISKATONIC ARCHIVE RECEIPT</p>
+                <h2 class="receipt-title">TRANSMISSION RECEIVED?</h2>
+              </div>
+              <canvas id="stamp-canvas" width="160" height="54" class="pixel-canvas stamp-canvas" aria-label="Submitted stamp"></canvas>
+            </div>
+            <div class="receipt-grid" id="receipt-details"></div>
+            <div class="receipt-files">
+              <h3>ENTOMBED ARTIFACTS</h3>
+              <ul id="receipt-file-list"></ul>
+            </div>
+            <div class="receipt-actions">
+              <button type="button" class="action-btn" id="btn-download-receipt">DOWNLOAD .TXT RECEIPT</button>
+              <button type="button" class="action-btn secondary" id="btn-resubmit">SUBMIT ANOTHER OFFERING</button>
+            </div>
+          </section>
+
+          <!-- Locked / Deadline Zero View -->
+          <section class="pixel-panel locked-panel hidden" id="locked-panel" aria-live="assertive">
+            <div class="locked-head">
+              <canvas id="void-stamp-canvas" width="176" height="56" class="pixel-canvas stamp-canvas" aria-label="Deadline expired void stamp"></canvas>
+              <div class="angry-banner">PROFF IS ANGRY</div>
+              <canvas id="prof-eruption-canvas" width="160" height="88" class="pixel-canvas prof-eruption-canvas" aria-label="Professor emerging from the eye and slapping you"></canvas>
+              <div class="slap-banner hidden" id="slap-banner">*SLAP!* PROFESSOR SLAPPED U!</div>
+              <h2 class="locked-title">PORTAL SEALED AT 00:00.00</h2>
+              <p class="locked-desc" id="locked-desc">
+                The clock struck zero. The eye tore open and Prof. Redacted climbed out to deliver personal feedback.
+              </p>
+            </div>
+            <div class="locked-log" id="locked-log"></div>
+            <div class="receipt-actions">
+              <button type="button" class="action-btn danger-action" id="btn-extension">SELL NOTES FOR TIME (+22s)</button>
+              <button type="button" class="action-btn secondary" id="btn-retry-zero">RESET PORTAL</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Side Surveillance Column -->
+        <aside class="side-col" aria-label="Portal monitor">
+          <div class="pixel-panel proctor-panel wobble-item" data-wobble="4">
+            <div class="panel-mini-head">
+              <span>PROCTOR_EYE.DRV</span>
+              <span class="rec-dot">REC</span>
+            </div>
+            <p class="poff-watch-banner">POFF EYE IS WATCHING ON HIS DUMB STUD</p>
+            <div class="eye-frame" id="eye-frame">
+              <canvas id="eye-canvas" width="64" height="40" class="pixel-canvas eye-canvas" aria-label="Pixel eye watching the form"></canvas>
+            </div>
+            <p class="proctor-msg" id="proctor-msg">
+              "Hurry up. The database gets... cranky after midnight."
+            </p>
+          </div>
+
+          <div class="pixel-panel metrics-panel wobble-item" data-wobble="5">
+            <div class="panel-mini-head">
+              <span>SYS_VITALS.LOG</span>
+              <span id="entropy-val">12%</span>
+            </div>
+            <div class="metric-row">
+              <span>SANITY</span>
+              <div class="mini-meter"><i id="meter-sanity"></i></div>
+            </div>
+            <div class="metric-row">
+              <span>PACKET ROT</span>
+              <div class="mini-meter red"><i id="meter-rot"></i></div>
+            </div>
+            <div class="metric-row">
+              <span>SERVER MOOD</span>
+              <strong id="server-mood" class="mood-tag">BORED</strong>
+            </div>
+            <div class="console-log" id="console-log" aria-live="off">
+              <div>&gt; portal mounted ok</div>
+              <div>&gt; waiting for student...</div>
+            </div>
+          </div>
+
+          <div class="pixel-panel checklist-panel wobble-item" data-wobble="6">
+            <div class="panel-mini-head">
+              <span>CHECKLIST.TXT</span>
+              <span id="check-progress">1/3</span>
+            </div>
+            <ul class="mini-checklist">
+              <li id="chk-id" class="done">[x] Identity entered</li>
+              <li id="chk-file">[ ] Weight &ge; 6.0 kg</li>
+              <li id="chk-pledge">[ ] Blood oath accepted</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <span id="footer-left">BUILD: 1998.10.31-haunted // DO NOT TURN OFF YOUR MONITOR</span>
+        <span id="footer-right">CURSOR: <b id="cursor-coords">000,000</b></span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Cursed Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Cursed Interrupt Modal -->
+  <div class="curse-modal hidden" id="curse-modal" role="dialog" aria-modal="true" aria-labelledby="curse-modal-title">
+    <div class="curse-modal-box">
+      <div class="win-titlebar modal-bar">
+        <span id="curse-modal-title">! SYSTEM_WHISPER.DLL</span>
+        <span class="tbtn close-tbtn" id="curse-modal-x">X</span>
+      </div>
+      <div class="curse-modal-body">
+        <canvas id="modal-skull-canvas" width="24" height="24" class="pixel-canvas" aria-hidden="true"></canvas>
+        <div>
+          <p id="curse-modal-msg">Are you absolutely sure you are still a registered student?</p>
+          <div class="modal-btns">
+            <button type="button" class="action-btn small" id="curse-modal-ok">YES, LET ME SUBMIT</button>
+            <button type="button" class="action-btn small secondary" id="curse-modal-alt">MAYBE?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculus Gate Modal (triggered when >= 45s remain) -->
+  <div class="curse-modal hidden" id="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="curse-modal-box calc-modal-box">
+      <div class="win-titlebar modal-bar">
+        <span id="calc-modal-title">! EARLY_SUBMISSION_TRIAL.EXE</span>
+        <span class="tbtn close-tbtn" id="calc-modal-x">X</span>
+      </div>
+      <div class="calc-modal-body">
+        <p class="calc-kicker">TOO MUCH TIME REMAINING (&ge; 45s). PROVE YOUR WORTH TO SUBMIT EARLY:</p>
+        <div class="calc-problem-box" id="calc-problem-text"></div>
+        <p class="calc-format-hint" id="calc-format-hint">Format: exact value (e.g. pi^2/4, 1/120, e-2, or integer)</p>
+        <form id="calc-form" class="calc-form" novalidate>
+          <input
+            type="text"
+            id="calc-answer"
+            class="pixel-input"
+            placeholder="Enter exact answer..."
+            autocomplete="off"
+          />
+          <p class="calc-error" id="calc-error" role="alert" aria-live="assertive"></p>
+          <div class="modal-btns">
+            <button type="submit" class="action-btn small" id="calc-submit-btn">VERIFY &amp; SUBMIT</button>
+            <button type="button" class="action-btn small secondary" id="calc-cancel-btn">WAIT FOR &lt; 45s</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lingering slap handprint overlay -->
+  <canvas id="handprint-canvas" width="96" height="96" class="pixel-canvas handprint-overlay hidden" aria-hidden="true"></canvas>
+
+  <script src="assets/pixelArt.js?v=10"></script>
+  <script src="assets/audio.js?v=10"></script>
+  <script src="app.js?v=10"></script>
+</body>
+</html>
